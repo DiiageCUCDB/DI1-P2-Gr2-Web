@@ -1,47 +1,8 @@
 import { ApkDownloadHero } from '@/components/apk-download-hero';
-import { ApkVersionSelector } from '@/components/apk-version-selector';
-import { getBaseUrl } from '@/lib/url-utils';
+import { ApkVersionClient } from '@/components/apk-version-client';
 import { Shield } from 'lucide-react';
 
-async function getReleases() {
-  try {
-    // For server components, we need to use the full URL
-    const baseUrl = getBaseUrl();
-
-    const response = await fetch(`${baseUrl}/api/releases`, {
-      //next: { revalidate: 300 } // Cache for 5 minutes
-    });
-    
-    if (!response.ok) {
-      throw new Error('Failed to fetch releases');
-    }
-    
-    const data = await response.json();
-
-    // The API returns { result: { releases: [...] } }
-    const releases = data.result?.releases || data.releases || [];
-    
-    // Filter only releases with APK available and sort by published date (newest first)
-    const releasesWithApk = releases
-      .filter((release: any) => release.apk_available)
-      .sort((a: any, b: any) => 
-        new Date(b.published_at).getTime() - new Date(a.published_at).getTime()
-      );
-    
-    return releasesWithApk;
-  } catch (error) {
-    console.error('Error fetching releases:', error);
-    return [];
-  }
-}
-
 export default async function HomePage() {
-  const releases = await getReleases();
-  const latestVersion = releases[0] || null;
-
-  console.log('Rendering with releases:', releases);
-  console.log('Latest version:', latestVersion);
-
   return (
     <main className="min-h-screen">
       <ApkDownloadHero />
@@ -54,24 +15,13 @@ export default async function HomePage() {
                 Download Latest Version
               </h2>
               <p className="text-blue-dark">
-                Choose your preferred version below. We recommend using the latest 
+                Choose your preferred version below. We recommend using the latest
                 stable release for the best experience and security.
               </p>
             </div>
 
-            {latestVersion ? (
-              <ApkVersionSelector 
-                versions={releases} 
-                selectedVersion={latestVersion}
-              />
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-blue-dark">No versions available at the moment.</p>
-                <p className="text-blue-dark text-sm mt-2">
-                  Check the GitHub repository for available releases.
-                </p>
-              </div>
-            )}
+            {/* Client component that fetches releases */}
+            <ApkVersionClient />
 
             {/* Additional Info */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl w-full mt-12">

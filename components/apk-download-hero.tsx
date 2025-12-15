@@ -2,8 +2,7 @@
 
 import { Shield, Download, Smartphone, Users } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
-import { animate, createScope, spring } from 'animejs';
-import { motion } from "motion/react";
+import { animate, createScope } from 'animejs';
 import { ElegantShape } from './kokonutui/shape-hero';
 
 export function ApkDownloadHero() {
